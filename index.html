@@ -14,6 +14,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Matter.js Physics Engine -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    <!-- Google AdSense (ad block itself is placed only inside #main-menu, so it's visible only before the round starts) -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6666140451669299" crossorigin="anonymous"></script>
     <script>
         window.onerror = function(msg, url, line, col, error) {
             const errDiv = document.createElement('div');
@@ -120,6 +122,16 @@
                     <!-- Populated by quests.js -->
                 </div>
             </div>
+        </div>
+
+        <!-- AdSense block: lives inside #main-menu, so it is only visible before the round starts -->
+        <div id="ad-slot-menu" class="ad-slot-menu" style="max-width:728px;margin:20px auto 0;text-align:center;">
+            <ins class="adsbygoogle"
+                 style="display:block"
+                 data-ad-client="ca-pub-6666140451669299"
+                 data-ad-slot="0000000000"
+                 data-ad-format="auto"
+                 data-full-width-responsive="true"></ins>
         </div>
     </div>
 
@@ -282,6 +294,19 @@
     <div id="canvas-container">
         <canvas id="game-canvas"></canvas>
     </div>
+
+    <script>
+        // Renders the AdSense unit in the main menu. Since #main-menu is only
+        // shown before a round starts (game.js hides it once the match begins),
+        // this ad never appears mid-game.
+        document.addEventListener('DOMContentLoaded', function () {
+            try {
+                (window.adsbygoogle = window.adsbygoogle || []).push({});
+            } catch (e) {
+                console.warn('AdSense failed to load:', e);
+            }
+        });
+    </script>
 
     <!-- SCRIPTS -->
     <script src="i18n.js"></script>
