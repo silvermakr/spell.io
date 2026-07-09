@@ -4,7 +4,7 @@
    ========================================================================== */
 
 const I18N_LANG_KEY = 'spell_io_lang';
-const I18N_DEFAULT_LANG = 'uk';
+const I18N_DEFAULT_LANG = 'en';
 const I18N_SUPPORTED = ['uk', 'en', 'pt'];
 
 const I18N = {
