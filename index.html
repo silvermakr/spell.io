@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spell.io — Магічний Батл-Рояль</title>
+    <meta name="description" content="Spell.io — це динамічна мультиплеєрна гра, де магічні лорди виштовхують один одного з платформи заклинаннями стихій!">
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for beautiful icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Matter.js Physics Engine -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    <script>
+        window.onerror = function(msg, url, line, col, error) {
+            const errDiv = document.createElement('div');
+            errDiv.style.position = 'fixed';
+            errDiv.style.bottom = '20px';
+            errDiv.style.left = '20px';
+            errDiv.style.background = 'rgba(220, 38, 38, 0.95)';
+            errDiv.style.color = '#fff';
+            errDiv.style.padding = '20px';
+            errDiv.style.borderRadius = '12px';
+            errDiv.style.border = '1.5px solid #ef4444';
+            errDiv.style.zIndex = '999999';
+            errDiv.style.fontFamily = 'monospace';
+            errDiv.style.fontSize = '12px';
+            errDiv.style.maxWidth = '450px';
+            errDiv.style.boxShadow = '0 10px 25px rgba(0,0,0,0.5)';
+            errDiv.style.wordBreak = 'break-all';
+            errDiv.innerHTML = '<h3 style="margin-bottom: 8px; color: #ff8b00;"><i class="fa-solid fa-circle-exclamation"></i> JavaScript Error</h3>' + msg + '<br><span style="color:#cbd5e1;font-size:11px;">File: ' + url.split('/').pop() + ' (line ' + line + ':' + col + ')</span>';
+            document.body.appendChild(errDiv);
+            return false;
+        };
+    </script>
+</head>
+<body>
+    <!-- Background Space Nebulae Effect -->
+    <div class="space-bg"></div>
+
+    <!-- MAIN MENU / LOBBY -->
+    <div id="main-menu" class="ui-screen">
+        <header class="logo-container">
+            <div class="glow-orb"></div>
+            <h1 class="game-title">Spell<span>.io</span></h1>
+            <p class="game-subtitle" data-i18n="menu.subtitle">Магічна Арена Смерті</p>
+        </header>
+
+        <div class="menu-layout">
+            <!-- Left Panel: Character Customize -->
+            <div class="menu-panel glass-card" id="customization-panel">
+                <h2><i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="menu.customization">Кастомізація</span></h2>
+                <div class="preview-container">
+                    <canvas id="avatar-canvas" width="150" height="150"></canvas>
+                </div>
+                <div class="selectors">
+                    <div class="selector-group">
+                        <label for="robe-select" data-i18n="menu.robe">Мантія:</label>
+                        <select id="robe-select">
+                            <!-- Populated by shop.js -->
+                        </select>
+                    </div>
+                    <div class="selector-group">
+                        <label for="hat-select" data-i18n="menu.hat">Капелюх:</label>
+                        <select id="hat-select">
+                            <!-- Populated by shop.js -->
+                        </select>
+                    </div>
+                    <div class="selector-group">
+                        <label for="trail-select" data-i18n="menu.trail">Ефект:</label>
+                        <select id="trail-select">
+                            <!-- Populated by shop.js -->
+                        </select>
+                    </div>
+                </div>
+                <button id="btn-open-shop" class="btn secondary-btn">
+                    <i class="fa-solid fa-store"></i> <span data-i18n="menu.openShop">Магазин Скінів</span>
+                </button>
+            </div>
+
+            <!-- Center Panel: Play Setup -->
+            <div class="menu-panel glass-card" id="play-panel">
+                <div class="coin-display">
+                    <i class="fa-solid fa-coins gold"></i> <span id="menu-coins">0</span>
+                    <span class="gem-display"><i class="fa-solid fa-gem"></i> <span id="menu-gems">0</span></span>
+                </div>
+
+                <!-- Daily Login Bonus -->
+                <div id="daily-bonus-banner" class="daily-bonus-banner">
+                    <button id="btn-claim-daily" class="btn-claim-daily">
+                        <i class="fa-solid fa-gift"></i> <span data-i18n="menu.dailyBonusClaim">Забрати щоденний бонус</span>
+                    </button>
+                </div>
+
+                <div class="input-group">
+                    <input type="text" id="nickname-input" data-i18n-placeholder="menu.nicknamePlaceholder" data-i18n-value="menu.defaultNickname" placeholder="Введіть ім'я мага..." maxlength="15" value="Маг">
+                </div>
+                <button id="btn-play" class="btn play-btn">
+                    <span class="btn-text" data-i18n="menu.play">У БІЙ!</span>
+                    <span class="btn-glow"></span>
+                </button>
+
+                <div class="controls-hint">
+                    <h3 data-i18n="menu.controlsTitle">Керування:</h3>
+                    <ul>
+                        <li><span class="key">WASD</span><span data-i18n-html="menu.controlMove"> або <span class="key">Миша</span> — Рух</span></li>
+                        <li data-i18n-html="menu.controlBasic"><span class="key">ЛКМ</span> — Швидка базова атака</li>
+                        <li data-i18n-html="menu.controlSpecial"><span class="key">ПКМ</span> або <span class="key">Пробіл</span> — Суперзаклинання</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Right Panel: Daily Quests -->
+            <div class="menu-panel glass-card" id="quests-panel">
+                <h2><i class="fa-solid fa-scroll"></i> <span data-i18n="menu.dailyQuests">Щоденні Квести</span></h2>
+                <div id="quests-list" class="quests-list">
+                    <!-- Populated by quests.js -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SKIN SHOP MODAL -->
+    <div id="shop-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-card">
+            <button id="btn-close-shop" class="close-btn">&times;</button>
+            <h2><i class="fa-solid fa-store"></i> <span data-i18n="shop.title">Магічна Лавка</span></h2>
+            <div class="shop-balance">
+                <span data-i18n="shop.balance">Баланс:</span> <i class="fa-solid fa-coins gold"></i> <span id="shop-coins">0</span>
+                <span class="gem-display"><i class="fa-solid fa-gem"></i> <span id="shop-gems">0</span></span>
+            </div>
+            
+            <div class="shop-tabs">
+                <button class="shop-tab-btn active" data-tab="robes" data-i18n="shop.tabRobes">Мантії</button>
+                <button class="shop-tab-btn" data-tab="hats" data-i18n="shop.tabHats">Капелюхи</button>
+                <button class="shop-tab-btn" data-tab="trails" data-i18n="shop.tabTrails">Ефекти</button>
+            </div>
+
+            <div class="shop-grid" id="shop-items-grid">
+                <!-- Populated by shop.js -->
+            </div>
+        </div>
+    </div>
+
+    <!-- IN-GAME HUD -->
+    <div id="game-hud" class="hidden">
+        <!-- Top Left: Kill Feed -->
+        <div id="kill-feed"></div>
+
+        <!-- Top Center: Match Status & Shrink Warning -->
+        <div id="match-status">
+            <div class="status-counters">
+                <div class="counter-item"><i class="fa-solid fa-users"></i> <span id="hud-players-alive">20</span></div>
+                <div class="counter-item"><i class="fa-solid fa-skull"></i> <span id="hud-kills">0</span></div>
+            </div>
+            <div id="shrink-timer-bar">
+                <div class="shrink-progress" id="shrink-progress-fill"></div>
+                <span id="shrink-timer-text" data-i18n="hud.safeZone">Безпечна зона</span>
+            </div>
+            <div id="hud-announcement" class="announcement hidden" data-i18n="hud.announcement">УВАГА! АРЕНА ЗВУЖУЄТЬСЯ!</div>
+        </div>
+
+        <!-- Top Right: Leaderboard -->
+        <div id="leaderboard" class="glass-card">
+            <h3><i class="fa-solid fa-trophy yellow"></i> <span data-i18n="menu.leaders">Лідери</span></h3>
+            <ol id="leaderboard-list">
+                <!-- Dynamic Content -->
+            </ol>
+        </div>
+
+        <!-- Bottom Left: XP & Level -->
+        <div id="xp-container">
+            <div class="level-badge" id="hud-level">1</div>
+            <div class="xp-bar-container">
+                <div class="xp-bar-fill" id="hud-xp-fill"></div>
+                <div class="xp-text" id="hud-xp-text">0 / 100 XP</div>
+            </div>
+        </div>
+
+        <!-- Bottom Center: Weight/Inertia & Spells -->
+        <div id="bottom-controls">
+            <!-- Inertia Weight Display -->
+            <div id="weight-meter" class="glass-card">
+                <div class="weight-title" data-i18n="hud.weightTitle">ВЛАСНА ВАГА (ІНЕРЦІЯ)</div>
+                <div class="weight-bar-bg">
+                    <div class="weight-bar-fill" id="hud-weight-fill"></div>
+                </div>
+                <div class="weight-value" id="hud-weight-val">100%</div>
+                <div class="weight-warning" id="hud-weight-warning" data-i18n="hud.weightWarning">Критична вразливість!</div>
+            </div>
+
+            <!-- Spell Slots -->
+            <div id="spell-slots">
+                <!-- Left: Basic Attack -->
+                <div class="spell-slot" id="slot-basic">
+                    <div class="spell-icon basic-spell-icon">
+                        <i class="fa-solid fa-wand-magic"></i>
+                    </div>
+                    <div class="spell-key">ЛКМ</div>
+                    <div class="spell-cooldown-overlay" id="cd-basic"></div>
+                    <div class="spell-name" data-i18n="hud.slotBasicName">Іскра</div>
+                </div>
+
+                <!-- Right: Special Element Spell -->
+                <div class="spell-slot" id="slot-special">
+                    <div class="spell-icon special-spell-icon" id="special-icon">
+                        <i class="fa-solid fa-star"></i>
+                    </div>
+                    <div class="spell-key">ПКМ / Space</div>
+                    <div class="spell-cooldown-overlay" id="cd-special"></div>
+                    <div class="spell-name" id="special-spell-name" data-i18n="hud.slotSpecialDefault">Немає стихії</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Right: Active Element & Help -->
+        <div id="hud-element-hint" class="glass-card">
+            <div class="element-label" data-i18n="hud.elementLabel">Поточна Стихія:</div>
+            <div class="element-value" id="hud-active-element" data-i18n="hud.elem.neutral.title">Нейтральна</div>
+            <div class="element-desc" id="hud-active-desc" data-i18n="hud.elem.neutral.desc">Підберіть сферу стихії на арені!</div>
+        </div>
+    </div>
+
+    <!-- LANGUAGE SWITCHER -->
+    <div id="lang-switcher">
+        <button id="lang-btn" class="glass-card">
+            <i class="fa-solid fa-globe"></i>
+            <span id="lang-current-label">UA</span>
+            <i class="fa-solid fa-chevron-down lang-chevron"></i>
+        </button>
+        <div id="lang-dropdown" class="glass-card">
+            <button class="lang-option" data-lang="uk"><span class="lang-flag">🇺🇦</span> Українська</button>
+            <button class="lang-option" data-lang="en"><span class="lang-flag">🇬🇧</span> English</button>
+            <button class="lang-option" data-lang="pt"><span class="lang-flag">🇵🇹</span> Português</button>
+        </div>
+    </div>
+
+    <!-- GAME OVER / SUMMARY SCREEN -->
+    <div id="game-over" class="ui-screen hidden">
+        <div class="summary-container glass-card">
+            <h1 id="game-over-title" data-i18n="gameover.lose">КІНЕЦЬ ГРИ</h1>
+            <p id="game-over-subtitle" class="danger" data-i18n="gameover.loseSubtitle">Ви вилетіли в безодню!</p>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label" data-i18n="gameover.rank">Місце</span>
+                    <span class="stat-val" id="stat-rank">#15</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label" data-i18n="gameover.kills">Нокаути</span>
+                    <span class="stat-val" id="stat-kills">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label" data-i18n="gameover.level">Макс. Рівень</span>
+                    <span class="stat-val" id="stat-level">1</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label" data-i18n="gameover.coins">Отримано монет</span>
+                    <span class="stat-val gold-text" id="stat-coins">+10 <i class="fa-solid fa-coins"></i></span>
+                </div>
+            </div>
+
+            <!-- In-game Quests Checked during the match -->
+            <div class="summary-quests">
+                <h3 data-i18n="gameover.questsTitle">Виконання Квестів:</h3>
+                <div id="summary-quests-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <button id="btn-restart" class="btn play-btn">
+                <span class="btn-text" data-i18n="gameover.restart">ГРАТИ ЗНОВУ</span>
+                <span class="btn-glow"></span>
+            </button>
+        </div>
+    </div>
+
+    <!-- GAME CANVAS CONTAINER -->
+    <div id="canvas-container">
+        <canvas id="game-canvas"></canvas>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="i18n.js"></script>
+    <script src="sound.js"></script>
+    <script src="shop.js"></script>
+    <script src="quests.js"></script>
+    <script src="botManager.js"></script>
+    <script src="renderer.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
